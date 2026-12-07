@@ -1,0 +1,106 @@
+VERSION "1.0.0"
+
+
+NS_ :
+	NS_DESC_
+	CM_
+	BA_DEF_
+	BA_
+	VAL_
+	CAT_DEF_
+	CAT_
+	FILTER
+	BA_DEF_DEF_
+	EV_DATA_
+	ENVVAR_DATA_
+	SGTYPE_
+	SGTYPE_VAL_
+	BA_DEF_SGTYPE_
+	BA_SGTYPE_
+	SIG_TYPE_REF_
+	VAL_TABLE_
+	SIG_GROUP_
+	SIG_VALTYPE_
+	SIGTYPE_VALTYPE_
+	BO_TX_BU_
+	BA_DEF_REL_
+	BA_REL_
+	BA_DEF_DEF_REL_
+	BU_SG_REL_
+	BU_EV_REL_
+	BU_BO_REL_
+	SG_MUL_VAL_
+
+BS_:
+
+BU_: ECU_STM32 HIL_PLANT HIL_HOST
+
+
+BO_ 256 ECU_CTRL_CMD: 8 ECU_STM32
+ SG_ Target_Torque_Nm : 0|16@1- (0.001,0) [-10|10] "Nm" HIL_PLANT,HIL_HOST
+ SG_ ECU_State : 16|8@1+ (1,0) [0|3] "" HIL_PLANT,HIL_HOST
+ SG_ Fault_Code : 24|8@1+ (1,0) [0|255] "" HIL_PLANT,HIL_HOST
+ SG_ Rolling_Counter : 48|4@1+ (1,0) [0|15] "" HIL_PLANT,HIL_HOST
+ SG_ CRC8 : 56|8@1+ (1,0) [0|255] "" HIL_PLANT,HIL_HOST
+
+BO_ 257 PLANT_SENSOR_FB: 8 HIL_PLANT
+ SG_ Motor_Speed_RadS : 0|16@1- (0.01,0) [-300|300] "rad/s" ECU_STM32,HIL_HOST
+ SG_ Motor_Pos_Rad : 16|16@1- (0.01,0) [-3.15|3.15] "rad" ECU_STM32,HIL_HOST
+ SG_ Load_Torque_Nm : 32|16@1- (0.001,0) [-10|10] "Nm" ECU_STM32,HIL_HOST
+ SG_ Rolling_Counter : 48|4@1+ (1,0) [0|15] "" ECU_STM32,HIL_HOST
+ SG_ Plant_Status : 52|4@1+ (1,0) [0|15] "" ECU_STM32,HIL_HOST
+ SG_ CRC8 : 56|8@1+ (1,0) [0|255] "" ECU_STM32,HIL_HOST
+
+BO_ 258 HIL_SETPOINT_CMD: 8 HIL_HOST
+ SG_ Ref_Speed_RadS : 0|16@1- (0.01,0) [-300|300] "rad/s" ECU_STM32
+ SG_ Enable_Cmd : 16|8@1+ (1,0) [0|1] "" ECU_STM32
+ SG_ Rolling_Counter : 48|4@1+ (1,0) [0|15] "" ECU_STM32
+ SG_ CRC8 : 56|8@1+ (1,0) [0|255] "" ECU_STM32
+
+
+CM_ "Industrial-grade CAN HIL Actuator Bus (500 kbps, Classical CAN 2.0A, Intel Little-Endian, AUTOSAR E2E Profile 1 / CRC-8 SAE-J1850 with CAN ID Data ID protection).";
+CM_ BU_ ECU_STM32 "STM32 NUCLEO-F446RE real-time safety ECU running FreeRTOS, discrete PID with anti-windup, IWDG, and safety state machine.";
+CM_ BU_ HIL_PLANT "Raspberry Pi 5 real-time C++17 virtual DC servo actuator plant and fault injection engine.";
+CM_ BU_ HIL_HOST "Supervisory HIL test runner and setpoint command generator.";
+
+CM_ BO_ 256 "Torque command and safety state published by STM32 ECU to HIL plant (100 Hz nominal).";
+CM_ SG_ 256 Target_Torque_Nm "Commanded electromagnetic torque applied to virtual servo plant.";
+CM_ SG_ 256 ECU_State "ECU safety state machine state: 0=INIT, 1=ACTIVE, 2=SAFE_STATE, 3=FAULT.";
+CM_ SG_ 256 Fault_Code "Bitmask of active ECU faults: 0x01=CAN_RX_TIMEOUT, 0x02=CRC_ERROR, 0x04=ROLLING_CNT_ERROR, 0x08=OVERSPEED, 0x10=SENSOR_INVALID, 0x20=IWDG_RESET.";
+CM_ SG_ 256 Rolling_Counter "4-bit E2E alive counter (0..15) incremented on every transmitted frame.";
+CM_ SG_ 256 CRC8 "CRC-8/SAE-J1850 (poly 0x1D, init 0xFF, xorout 0xFF) over [CAN_ID_LSB, CAN_ID_MSB, payload[0..6]].";
+
+CM_ BO_ 257 "Real-time virtual servo sensor feedback published by HIL plant to ECU (100 Hz nominal).";
+CM_ SG_ 257 Motor_Speed_RadS "Measured rotor angular velocity in rad/s.";
+CM_ SG_ 257 Motor_Pos_Rad "Wrapped rotor mechanical angle in [-pi, pi) rad.";
+CM_ SG_ 257 Load_Torque_Nm "Active external load torque disturbance acting on rotor shaft.";
+CM_ SG_ 257 Rolling_Counter "4-bit E2E alive counter (0..15) incremented on every transmitted frame.";
+CM_ SG_ 257 Plant_Status "4-bit plant status bitmask: bit0=RUNNING, bit1=TORQUE_SATURATED, bit2=FAULT_INJECTION_ACTIVE, bit3=CMD_TIMEOUT.";
+CM_ SG_ 257 CRC8 "CRC-8/SAE-J1850 (poly 0x1D, init 0xFF, xorout 0xFF) over [CAN_ID_LSB, CAN_ID_MSB, payload[0..6]].";
+
+CM_ BO_ 258 "Supervisory speed reference and enable command sent from HIL host to ECU.";
+CM_ SG_ 258 Ref_Speed_RadS "Target closed-loop angular velocity setpoint in rad/s.";
+CM_ SG_ 258 Enable_Cmd "Closed-loop actuator enable command: 0=DISABLE, 1=ENABLE.";
+CM_ SG_ 258 Rolling_Counter "4-bit E2E alive counter (0..15) incremented on every transmitted frame.";
+CM_ SG_ 258 CRC8 "CRC-8/SAE-J1850 (poly 0x1D, init 0xFF, xorout 0xFF) over [CAN_ID_LSB, CAN_ID_MSB, payload[0..6]].";
+
+BA_DEF_ "BusType" STRING ;
+BA_DEF_ "Baudrate" INT 0 1000000;
+BA_DEF_ BO_ "GenMsgCycleTime" INT 0 10000;
+BA_DEF_ BO_ "GenMsgSendType" ENUM "Cyclic","Event","CyclicIfActive";
+BA_DEF_ SG_ "GenSigStartValue" FLOAT 0 0;
+
+BA_DEF_DEF_ "BusType" "CAN";
+BA_DEF_DEF_ "Baudrate" 500000;
+BA_DEF_DEF_ "GenMsgCycleTime" 10;
+BA_DEF_DEF_ "GenMsgSendType" "Cyclic";
+BA_DEF_DEF_ "GenSigStartValue" 0;
+
+BA_ "BusType" "CAN";
+BA_ "Baudrate" 500000;
+BA_ "GenMsgCycleTime" BO_ 256 10;
+BA_ "GenMsgCycleTime" BO_ 257 10;
+BA_ "GenMsgCycleTime" BO_ 258 10;
+
+VAL_ 256 ECU_State 0 "INIT" 1 "ACTIVE" 2 "SAFE_STATE" 3 "FAULT" ;
+VAL_ 258 Enable_Cmd 0 "DISABLE" 1 "ENABLE" ;

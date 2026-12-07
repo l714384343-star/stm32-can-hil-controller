@@ -1,0 +1,24 @@
+# Build artifacts
+build/
+hil_plant_linux/build/
+*.o
+*.a
+*.so
+
+# Python virtual environment & caches
+.venv/
+__pycache__/
+*.pyc
+.pytest_cache/
+
+# Runtime logs and temporary data
+logs/
+*.csv
+!docs/*.csv
+
+# IDE / OS files
+.vscode/
+.idea/
+.DS_Store
+*.swp
+*~
