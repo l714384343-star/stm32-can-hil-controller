@@ -8,6 +8,8 @@ import collections
 import dataclasses
 import pathlib
 import random
+import re
+import readline  # noqa: F401 - enables arrow-key editing & command history in input()
 import select
 import struct
 import sys
@@ -459,9 +461,11 @@ def main() -> int:
                 print()
                 break
 
-            if not raw:
+            # Strip any accidental ANSI/control sequences or non-breaking spaces
+            cleaned = re.sub(r"\x1b\[[0-9;]*[A-Za-z]", "", raw).replace("\u00a0", " ").strip()
+            if not cleaned:
                 continue
-            parts = raw.split()
+            parts = cleaned.split()
             cmd = parts[0].lower()
 
             try:
@@ -548,7 +552,7 @@ def main() -> int:
                     observe_transient(bench, duration_s=0.4, interval_s=0.2)
                     print("[OK] Reset to clean baseline (STOP).")
                 else:
-                    print("Unknown command or missing argument. Type 'help'.")
+                    print(f"Unknown command {cmd!r} or missing argument. Type 'help'.")
             except ValueError as exc:
                 print(f"[ERR] {exc}")
     finally:

@@ -96,6 +96,7 @@ stm32-can-hil-controller/
 │   ├── run_hil_test.py                 # Phase-locked hard-step & 2500 RPM/s industrial ramp runner
 │   ├── run_fault_suite.py              # 6-scenario automated fault injection & ISO 26262 Latch runner
 │   ├── interactive_hil.py              # Live interactive CLI bench console (sp/load/delay/drop/mute/plot)
+│   ├── web_hil_dashboard.py            # Self-contained live Web UI & real-time oscilloscope dashboard (:8080)
 │   ├── plot_comparison.py              # Async vs phase-locked vs industrial ramp plotter
 │   ├── plot_fault_report.py            # 2x2 fault injection & safety report generator
 │   └── plot_vmodel_regression.py       # V-Model v1 -> v2 regression comparison generator
@@ -139,7 +140,10 @@ sudo ip link set can0 up
 .venv/bin/python hil_bench_python/run_fault_suite.py
 .venv/bin/python hil_bench_python/plot_fault_report.py
 
-# Or launch the live interactive bench console to inject load/delay/drop/blackout manually:
+# Or launch the live Web UI Control Desk (open http://<rpi-ip>:8080 in your browser):
+.venv/bin/python hil_bench_python/web_hil_dashboard.py --interface can0 --port 8080
+
+# Or launch the live interactive CLI bench console:
 .venv/bin/python hil_bench_python/interactive_hil.py --interface can0
 ```
 
