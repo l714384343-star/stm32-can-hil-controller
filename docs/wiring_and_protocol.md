@@ -25,15 +25,16 @@
 
 - Nominal bitrate: **500,000 bit/s**
 - Target sample point: **87.5%** (or closest integer TQ match on STM32 `bxCAN`)
-- Linux `can0` bring-up command (production HIL mode, loopback disabled):
+- Linux `can0` bring-up command (production HIL mode, loopback disabled; note `gs_usb` firmware does not support `restart-ms`):
   ```bash
   sudo ip link set can0 down
-  sudo ip link set can0 type can bitrate 500000 sample-point 0.875 loopback off restart-ms 100
+  sudo ip link set can0 type can bitrate 500000 sample-point 0.875 loopback off
   sudo ip link set can0 up
   ```
-- STM32F446RE `bxCAN` recommendation (SYSCLK = 180 MHz, APB1 = 45 MHz):
+- STM32F446RE clock & `bxCAN` recommendation (**must use HSE Bypass 8 MHz MCO from ST-LINK/V2-1**, not internal HSI RC):
+  - `SYSCLK = 180 MHz`, `APB1 = 45 MHz`
   - `Prescaler = 6`, `TimeSeg1 = 12 TQ`, `TimeSeg2 = 2 TQ`, `SJW = 1 TQ`
-  - Bit time = `1 + 12 + 2 = 15 TQ` -> `45 MHz / (6 * 15) = 500 kbps`, Sample Point = `13 / 15 = 86.7%`
+  - Bit time = `1 + 12 + 2 = 15 TQ` -> `45 MHz / (6 * 15) = 500.000 kbps`, Sample Point = `13 / 15 = 86.7%`
 
 ## 4. End-to-End (E2E) Protection Contract
 

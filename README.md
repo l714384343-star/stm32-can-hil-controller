@@ -11,22 +11,22 @@ Engineered following German automotive / robotics V-Model workflows: **DBC Singl
 ```mermaid
 flowchart LR
     subgraph ECU["Target ECU: STM32 NUCLEO-F446RE (HSE 180 MHz, bxCAN 500 kbps)"]
-        CTRL["100 Hz PI + Back-EMF FF\n(Conditional Anti-Windup)"]
-        FSM["ISO 26262 Safety FSM\nSTOP / ACTIVE / FAULT_LATCHED\n(100 ms FTTI)"]
-        CAN1["CAN1 PB9/PB8\n+ SN65HVD230 (120 Ohm)"]
+        CTRL["100 Hz PI + Back-EMF FF<br/>Conditional Anti-Windup"]
+        FSM["ISO 26262 Safety FSM<br/>STOP / ACTIVE / FAULT_LATCHED<br/>100 ms FTTI"]
+        CAN1["CAN1 PB9/PB8<br/>SN65HVD230 (120 Ohm)"]
         CTRL <--> FSM
         FSM <--> CAN1
     end
 
     subgraph BUS["500 kbps CAN 2.0A Bus (60 Ohm Effective Termination)"]
-        WIRE["CANH / CANL / Common GND\n430,499 frames | 0 bus errors"]
+        WIRE["CANH / CANL / Common GND<br/>430,499 frames | 0 bus errors"]
     end
 
     subgraph RPI["HIL Plant & Test Runner: Raspberry Pi 5 (Debian Trixie ARM64)"]
-        SH["DSD TECH SH-C30G\nIsolated USB-CAN (can0, 120 Ohm)"]
-        PLANT["Phase-Locked 2nd-Order DC Motor\n20-Substep RK4 + High-Z Cutoff\nStribeck Friction + Thermal R(T) + 4096-CPR Noise"]
-        FI["Fault Injection Engine\n40/80 ms Delay | 30% Drop | Bus Blackout"]
-        CPP["C++17 Real-Time Plant (hil_plant_linux)\nAUTOSAR E2E Profile 1 (CRC-8 SAE-J1850)\nCLOCK_MONOTONIC + 38 Unit Tests"]
+        SH["DSD TECH SH-C30G<br/>Isolated USB-CAN (can0, 120 Ohm)"]
+        PLANT["Phase-Locked 2nd-Order DC Motor<br/>20-Substep RK4 + High-Z Cutoff<br/>Stribeck + Thermal R(T) + 4096-CPR"]
+        FI["Fault Injection Engine<br/>40/80 ms Delay | 30% Drop | Blackout"]
+        CPP["C++17 Real-Time Plant (hil_plant_linux)<br/>AUTOSAR E2E Profile 1 (CRC-8 SAE-J1850)<br/>CLOCK_MONOTONIC + 38 Unit Tests"]
         SH <--> PLANT
         PLANT <--> FI
     end
@@ -63,6 +63,7 @@ Full machine-generated table in [docs/fault_injection_report.md](docs/fault_inje
 ![Real-Hardware CAN HIL Fault Injection Suite](docs/hil_fault_injection_report.png)
 
 ### 3. HIL Plant Architecture Optimization (Async vs. Phase-Locked + High-Z + Industrial Ramp)
+See also the standalone 4-panel industrial response figure in [docs/hil_response.png](docs/hil_response.png).
 ![Real-Hardware CAN HIL Optimization Comparison](docs/hil_comparison.png)
 
 ### 4. C++17 RK4 Plant Analytical Open-Loop Validation (`vcan0`, RMSE = 0.031 mrad/s)
@@ -109,6 +110,12 @@ stm32-can-hil-controller/
 ---
 
 ## Quick Start
+
+### 0. Create Project Python Environment
+```bash
+python3 -m venv .venv
+.venv/bin/pip install -r scripts/requirements.txt
+```
 
 ### 1. Validate Both `.dbc` Contracts (`cantools` Strict Mode)
 ```bash
