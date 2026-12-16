@@ -15,6 +15,7 @@ __pycache__/
 logs/
 logs_suite*/
 hil_bench_python/logs_suite*/
+hil_bench_python/live_capture.png
 *.csv
 !docs/*.csv
 

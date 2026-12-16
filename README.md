@@ -95,6 +95,7 @@ stm32-can-hil-controller/
 │   ├── motor_plant.py                  # 2nd-order RK4 + High-Z + Stribeck + thermal + 4096-CPR encoder
 │   ├── run_hil_test.py                 # Phase-locked hard-step & 2500 RPM/s industrial ramp runner
 │   ├── run_fault_suite.py              # 6-scenario automated fault injection & ISO 26262 Latch runner
+│   ├── interactive_hil.py              # Live interactive CLI bench console (sp/load/delay/drop/mute/plot)
 │   ├── plot_comparison.py              # Async vs phase-locked vs industrial ramp plotter
 │   ├── plot_fault_report.py            # 2x2 fault injection & safety report generator
 │   └── plot_vmodel_regression.py       # V-Model v1 -> v2 regression comparison generator
@@ -137,6 +138,9 @@ sudo ip link set can0 up
 .venv/bin/python hil_bench_python/run_hil_test.py --mode both
 .venv/bin/python hil_bench_python/run_fault_suite.py
 .venv/bin/python hil_bench_python/plot_fault_report.py
+
+# Or launch the live interactive bench console to inject load/delay/drop/blackout manually:
+.venv/bin/python hil_bench_python/interactive_hil.py --interface can0
 ```
 
 For full hardware pinout, 60 Ohm termination topology, and AUTOSAR E2E CRC-8 specification, see [docs/wiring_and_protocol.md](docs/wiring_and_protocol.md).
