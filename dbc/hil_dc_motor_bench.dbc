@@ -1,0 +1,86 @@
+VERSION "2.0.0"
+
+
+NS_ :
+	NS_DESC_
+	CM_
+	BA_DEF_
+	BA_
+	VAL_
+	CAT_DEF_
+	CAT_
+	FILTER
+	BA_DEF_DEF_
+	EV_DATA_
+	ENVVAR_DATA_
+	SGTYPE_
+	SGTYPE_VAL_
+	BA_DEF_SGTYPE_
+	BA_SGTYPE_
+	SIG_TYPE_REF_
+	VAL_TABLE_
+	SIG_GROUP_
+	SIG_VALTYPE_
+	SIGTYPE_VALTYPE_
+	BO_TX_BU_
+	BA_DEF_REL_
+	BA_REL_
+	BA_DEF_DEF_REL_
+	BU_SG_REL_
+	BU_EV_REL_
+	BU_BO_REL_
+	SG_MUL_VAL_
+
+BS_:
+
+BU_: ECU_STM32 HIL_PLANT HIL_HOST
+
+
+BO_ 256 ECU_CTRL_OUT: 8 ECU_STM32
+ SG_ Control_Voltage_V : 0|16@1- (0.001,0) [-24|24] "V" HIL_PLANT,HIL_HOST
+ SG_ Active_Target_RPM : 16|16@1- (0.1,0) [-3000|3000] "RPM" HIL_PLANT,HIL_HOST
+ SG_ Speed_Error_RPM : 32|16@1- (0.1,0) [-3000|3000] "RPM" HIL_PLANT,HIL_HOST
+ SG_ ECU_Alive_Counter : 48|8@1+ (1,0) [0|255] "" HIL_PLANT,HIL_HOST
+ SG_ ECU_Status : 56|8@1+ (1,0) [0|255] "" HIL_PLANT,HIL_HOST
+
+BO_ 512 PLANT_MOTOR_FB: 8 HIL_PLANT
+ SG_ Motor_Speed_RPM : 0|16@1- (0.1,0) [-3000|3000] "RPM" ECU_STM32,HIL_HOST
+ SG_ Armature_Current_A : 16|16@1- (0.001,0) [-30|30] "A" ECU_STM32,HIL_HOST
+ SG_ Load_Torque_Nm : 32|16@1- (0.001,0) [-10|10] "Nm" ECU_STM32,HIL_HOST
+ SG_ Plant_Alive_Counter : 48|8@1+ (1,0) [0|255] "" ECU_STM32,HIL_HOST
+ SG_ Plant_Status : 56|8@1+ (1,0) [0|255] "" ECU_STM32,HIL_HOST
+
+BO_ 768 HOST_SETPOINT_CMD: 8 HIL_HOST
+ SG_ Target_Speed_RPM : 0|16@1- (0.1,0) [-3000|3000] "RPM" ECU_STM32
+ SG_ Cmd_Mode : 16|8@1+ (1,0) [0|1] "" ECU_STM32
+
+
+CM_ "Live Dual-Node CAN HIL DC Motor Bench Protocol (500 kbps, Classical CAN 2.0A, Intel Little-Endian, 100 Hz closed-loop).";
+CM_ BU_ ECU_STM32 "STM32 NUCLEO-F446RE ECU running 100 Hz PI + Back-EMF Feedforward and ISO 26262 latched fail-safe supervision.";
+CM_ BU_ HIL_PLANT "Raspberry Pi 5 phase-locked 2nd-order electromechanical DC motor simulator with High-Z cutoff, Stribeck friction, thermal drift, and fault injection.";
+CM_ BU_ HIL_HOST "Supervisory HIL scenario generator and automated regression test runner.";
+
+CM_ BO_ 256 "100 Hz control output and safety state broadcast by STM32 ECU.";
+CM_ SG_ 256 ECU_Status "ECU safety state machine: 0=STOP, 1=ACTIVE, 2=FAULT_LATCHED (100 ms RX timeout or overspeed).";
+CM_ BO_ 512 "100 Hz phase-locked virtual DC motor sensor feedback from Raspberry Pi 5 HIL plant.";
+CM_ SG_ 512 Plant_Status "Bitmask: bit0=RUNNING, bit1=NONLINEAR_PHYSICS, bit2=FAULT_INJECTION_ACTIVE, bit3=OVERCURRENT.";
+CM_ BO_ 768 "Event-triggered supervisory speed setpoint and operating mode command.";
+
+BA_DEF_ "BusType" STRING ;
+BA_DEF_ "Baudrate" INT 0 1000000;
+BA_DEF_ BO_ "GenMsgCycleTime" INT 0 10000;
+BA_DEF_ BO_ "GenMsgSendType" ENUM "Cyclic","Event","CyclicIfActive";
+
+BA_DEF_DEF_ "BusType" "CAN";
+BA_DEF_DEF_ "Baudrate" 500000;
+BA_DEF_DEF_ "GenMsgCycleTime" 10;
+BA_DEF_DEF_ "GenMsgSendType" "Cyclic";
+
+BA_ "BusType" "CAN";
+BA_ "Baudrate" 500000;
+BA_ "GenMsgCycleTime" BO_ 256 10;
+BA_ "GenMsgCycleTime" BO_ 512 10;
+BA_ "GenMsgSendType" BO_ 768 1;
+
+VAL_ 256 ECU_Status 0 "STOP" 1 "ACTIVE" 2 "FAULT_LATCHED" ;
+VAL_ 768 Cmd_Mode 0 "STOP" 1 "RUN_PID" ;

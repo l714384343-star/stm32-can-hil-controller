@@ -133,6 +133,37 @@ def main() -> int:
             )
         print(f"[PASS] Round-trip E2E frame 0x{can_id:03X}: raw={raw.hex(' ').upper()} CRC8=0x{crc:02X}")
 
+    print("\n--- Validating Live Hardware Bench DBC (dbc/hil_dc_motor_bench.dbc) ---")
+    bench_dbc_path = repo_root / "dbc" / "hil_dc_motor_bench.dbc"
+    bench_db = cantools.database.load_file(bench_dbc_path, strict=True)
+    bench_expected = {
+        0x100: ("ECU_CTRL_OUT", 8),
+        0x200: ("PLANT_MOTOR_FB", 8),
+        0x300: ("HOST_SETPOINT_CMD", 8),
+    }
+    assert len(bench_db.messages) == len(bench_expected)
+    for can_id, (exp_name, exp_dlc) in bench_expected.items():
+        msg = bench_db.get_message_by_frame_id(can_id)
+        assert msg.name == exp_name and msg.length == exp_dlc and not msg.is_extended_frame
+        for sig in msg.signals:
+            assert sig.byte_order == "little_endian"
+        print(f"[PASS] 0x{can_id:03X} {msg.name} (DLC={msg.length}, {len(msg.signals)} signals, Intel @1)")
+
+    # Cross-check bench DBC against exact struct.pack('<hhhBB') layout used on live can0
+    import struct
+    raw_200 = bench_db.get_message_by_frame_id(0x200).encode(
+        {
+            "Motor_Speed_RPM": 1000.0,
+            "Armature_Current_A": 2.524,
+            "Load_Torque_Nm": 0.200,
+            "Plant_Alive_Counter": 42,
+            "Plant_Status": 1,
+        },
+        strict=True,
+    )
+    assert raw_200 == struct.pack("<hhhBB", 10000, 2524, 200, 42, 1), "0x200 struct layout mismatch!"
+    print(f"[PASS] Bench 0x200 matches live struct.pack('<hhhBB'): {raw_200.hex(' ').upper()}")
+
     print("\nAll DBC and E2E contract checks PASSED.")
     return 0
 
